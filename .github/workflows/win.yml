@@ -49,6 +49,7 @@ jobs:
     strategy:
       matrix:
         arch: [x64]
+        qt: [qt6]
 
     env:
       UPLOAD_ARTIFACT: "true"
