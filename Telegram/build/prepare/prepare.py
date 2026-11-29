@@ -95,6 +95,7 @@ for singlePrefix in pathPrefixes:
 environment = {
     'USED_PREFIX': usedPrefix,
     'ROOT_DIR': rootDir,
+    'PREPARE_DIR': scriptPath,
     'LIBS_DIR': libsDir,
     'THIRDPARTY_DIR': thirdPartyDir,
     'PATH_PREFIX': pathPrefix,
@@ -1191,7 +1192,7 @@ winarm:
     SET "ARCH_PARAM=--arch=aarch64"
 win:
 depends:patches/build_ffmpeg_win.sh
-    copy /Y "%ROOT_DIR%\\Telegram\\build\\prepare\\build_ffmpeg_win_zevo.sh" "%LIBS_DIR%\\patches\\build_ffmpeg_win.sh"
+    copy /Y "%PREPARE_DIR%\\build_ffmpeg_win_zevo.sh" "%LIBS_DIR%\\patches\\build_ffmpeg_win.sh"
     bash ../patches/build_ffmpeg_win.sh
 mac:
     export PKG_CONFIG_PATH=$USED_PREFIX/lib/pkgconfig
