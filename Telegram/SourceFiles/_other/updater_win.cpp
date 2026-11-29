@@ -8,8 +8,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "updater.h"
 
 #include "base/platform/win/base_windows_safe_library.h"
-#include "core/branding.h"
-#include <QtCore/QString>
 #include <string>
 
 bool _debug = false;
@@ -311,13 +309,13 @@ void updateRegistry() {
 								GetLocalTime(&stLocalTime);
 								RegSetValueEx(rkey, L"DisplayVersion", 0, REG_SZ, (const BYTE*)versionStr, ((versionLen / 2) + 1) * sizeof(WCHAR));
 								{
-									auto appName = QString::fromUtf8(Branding::AppName.utf8());
-									auto companyName = QString::fromUtf8(Branding::CompanyName.utf8());
-									wcscpy(nameStr, appName.toStdWString().c_str());
+									const wstring appName = L"ZevoGram Desktop";
+									const wstring companyName = L"ZevoGram";
+									wcscpy(nameStr, appName.c_str());
 									RegSetValueEx(rkey, L"DisplayName", 0, REG_SZ, (const BYTE*)nameStr, (wcslen(nameStr) + 1) * sizeof(WCHAR));
-									wcscpy(publisherStr, companyName.toStdWString().c_str());
+									wcscpy(publisherStr, companyName.c_str());
 									RegSetValueEx(rkey, L"Publisher", 0, REG_SZ, (const BYTE*)publisherStr, (wcslen(publisherStr) + 1) * sizeof(WCHAR));
-									wcscpy(icongroupStr, appName.toStdWString().c_str());
+									wcscpy(icongroupStr, appName.c_str());
 								}
 								RegSetValueEx(rkey, L"Inno Setup: Icon Group", 0, REG_SZ, (const BYTE*)icongroupStr, (wcslen(icongroupStr) + 1) * sizeof(WCHAR));
 								wsprintf(dateStr, L"%04d%02d%02d", stLocalTime.wYear, stLocalTime.wMonth, stLocalTime.wDay);
@@ -500,7 +498,7 @@ int APIENTRY wWinMain(HINSTANCE instance, HINSTANCE prevInstance, LPWSTR cmdPara
 
 // folder in APPDATA, if current path is unavailable for writing
 static const WCHAR *_programName = []() -> const WCHAR* {
-	static std::wstring name = QString::fromUtf8(Branding::AppName.utf8()).toStdWString();
+	static std::wstring name = L"ZevoGram Desktop";
 	return name.c_str();
 }();
 static const WCHAR *_exeName = L"Updater.exe";
