@@ -1185,6 +1185,7 @@ depends:patches/ffmpeg.patch
     if not "%VCToolsInstallDir%"=="" set "PATH=%VCToolsInstallDir%\\bin\\Hostx64\\x64;%PATH%"
     SET CHERE_INVOKING=enabled_from_arguments
     SET MSYS2_PATH_TYPE=inherit
+    SET "PKG_CONFIG_PATH=%LIBS_DIR%\local\lib\pkgconfig"
 
     SET "ARCH_PARAM="
 winarm:
