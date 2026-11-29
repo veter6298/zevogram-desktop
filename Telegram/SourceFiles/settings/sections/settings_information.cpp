@@ -29,7 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/vertical_list.h"
 #include "ui/unread_badge_paint.h"
 #include "ui/ui_utility.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 #include "core/application.h"
 #include "core/click_handler_types.h"
 #include "core/core_settings.h"
@@ -1131,13 +1131,13 @@ void AccountsList::rebuild() {
 
 	// Pair each authorized account with its server, then group by server.
 	auto withServers = std::vector<
-		std::pair<not_null<::Main::Account*>, Owpengram::Server>>();
+		std::pair<not_null<::Main::Account*>, ZevoGram::Server>>();
 	withServers.reserve(list.size());
 	for (const auto &account : list) {
 		if (account->sessionExists()) {
 			withServers.emplace_back(
 				account,
-				Owpengram::CurrentServerForAccount(account));
+				ZevoGram::CurrentServerForAccount(account));
 		}
 	}
 	// Show the grouped list only when there's more than one account.

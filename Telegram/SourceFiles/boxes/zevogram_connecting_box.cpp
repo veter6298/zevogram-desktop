@@ -5,7 +5,7 @@ the official desktop application for the Telegram messaging service.
 For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
-#include "boxes/owpengram_connecting_box.h"
+#include "boxes/zevogram_connecting_box.h"
 
 #include "lang/lang_keys.h"
 #include "ui/widgets/labels.h"

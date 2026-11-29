@@ -187,9 +187,9 @@ Domain::StartModernResult Domain::startModern(
 			auto config = account->prepareToStart(_localKey);
 			const auto sessionId = account->willHaveSessionUniqueId(
 				config.get());
-			const auto serverSel = account->local().readOwpengramServer();
+			const auto serverSel = account->local().readZevoGramServer();
 			// Identify the server by its real endpoint, not just the profile
-			// id: two OwpenGram instances can both use id "official" while
+			// id: two ZevoGram instances can both use id "official" while
 			// pointing at different hosts (local vs VPS). Same userId on a
 			// different endpoint is NOT a duplicate.
 			const auto serverId = serverSel

@@ -20,9 +20,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "mtproto/mtproto_dc_options.h"
 #include "mtproto/facade.h"
 #include "mtproto/mtp_instance.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 #include "boxes/abstract_box.h"
-#include "boxes/owpengram_connecting_box.h"
+#include "boxes/zevogram_connecting_box.h"
 #include "ui/toast/toast.h"
 #include "storage/storage_domain.h"
 #include "storage/storage_account.h"
@@ -278,7 +278,7 @@ not_null<Main::Account*> Domain::add(MTP::Environment environment) {
 	Expects(_accounts.size() < kMaxTotalAccounts);
 
 	// Always start the new account with a completely fresh config.
-	// fallbackProductionConfig() may have been set from an owpengram account
+	// fallbackProductionConfig() may have been set from an zevogram account
 	// and would carry locked DC options / custom RSA keys.  The server
 	// selection in the intro (ApplyServerToAccount) sets up everything needed.
 	auto config = std::make_unique<MTP::Config>(environment);
@@ -429,7 +429,7 @@ void Domain::checkForLastProductionConfig(
 		return;
 	}
 	// Don't let a custom-server (locked DC options) account overwrite the
-	// production fallback — it would contaminate new accounts with owpengram
+	// production fallback — it would contaminate new accounts with zevogram
 	// DC options and RSA keys, causing wrong-server logins.
 	if (mtp->dcOptions().optionsLocked()) {
 		return;
@@ -464,9 +464,9 @@ void Domain::guardServerConnection(not_null<Main::Account*> account) {
 	if (mtp.dcstate(mtp.mainDcId()) == MTP::ConnectedState) {
 		return; // Already connected: switch instantly, no modal needed.
 	}
-	const auto server = Owpengram::CurrentServerForAccount(account);
+	const auto server = ZevoGram::CurrentServerForAccount(account);
 	const auto box = Ui::show(Box<ConnectingBox>());
-	Owpengram::WaitForServerConnection(
+	ZevoGram::WaitForServerConnection(
 		account,
 		server,
 		crl::guard(account, [=](bool ok) {
@@ -495,7 +495,7 @@ void Domain::switchToFallbackAccount(not_null<Main::Account*> failed) {
 		if (!anyConnected) {
 			anyConnected = raw;
 		}
-		if (Owpengram::CurrentServerForAccount(raw).isTelegram) {
+		if (ZevoGram::CurrentServerForAccount(raw).isTelegram) {
 			telegram = raw;
 			break;
 		}
@@ -558,7 +558,7 @@ void Domain::scheduleWriteAccounts() {
 }
 
 bool Domain::AccountIsTelegram(not_null<Account*> account) {
-	return Owpengram::CurrentServerForAccount(account).isTelegram;
+	return ZevoGram::CurrentServerForAccount(account).isTelegram;
 }
 
 int Domain::telegramAccountsCount() const {

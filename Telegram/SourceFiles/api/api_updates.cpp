@@ -54,7 +54,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "inline_bots/bot_attach_web_view.h"
 #include "chat_helpers/emoji_interactions.h"
 #include "lang/lang_cloud_manager.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 #include "history/history.h"
 #include "history/history_item.h"
 #include "history/history_item_helpers.h"
@@ -2803,7 +2803,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
 
 	////// Cloud langpacks
 	case mtpc_updateLangPack: {
-		if (Owpengram::ShouldUseCloudLangPack()) {
+		if (ZevoGram::ShouldUseCloudLangPack()) {
 			const auto &data = update.c_updateLangPack();
 			Lang::CurrentCloudManager().applyLangPackDifference(
 				data.vdifference());
@@ -2811,7 +2811,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
 	} break;
 
 	case mtpc_updateLangPackTooLong: {
-		if (Owpengram::ShouldUseCloudLangPack()) {
+		if (ZevoGram::ShouldUseCloudLangPack()) {
 			const auto &data = update.c_updateLangPackTooLong();
 			const auto code = qs(data.vlang_code());
 			if (!code.isEmpty()) {

@@ -1,15 +1,15 @@
 [Desktop Entry]
-Name=OwpenGram
+Name=ZevoGram
 Comment=New era of messaging
-TryExec=OwpenGram
-Exec=OwpenGram -- %U
-Icon=org.owpengram.desktop
+TryExec=ZevoGram
+Exec=ZevoGram -- %U
+Icon=org.zevogram.desktop
 Terminal=false
-StartupWMClass=org.owpengram.desktop
+StartupWMClass=org.zevogram.desktop
 Type=Application
 Categories=Chat;Network;InstantMessaging;Qt;
 MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;
-Keywords=tg;chat;im;messaging;messenger;sms;tdesktop;owpengram;
+Keywords=tg;chat;im;messaging;messenger;sms;tdesktop;zevogram;
 Actions=quit;
 DBusActivatable=true
 SingleMainWindow=true
@@ -17,6 +17,6 @@ X-GNOME-UsesNotifications=true
 X-GNOME-SingleWindow=true
 
 [Desktop Action quit]
-Exec=OwpenGram -quit
-Name=Quit OwpenGram
+Exec=ZevoGram -quit
+Name=Quit ZevoGram
 Icon=application-exit

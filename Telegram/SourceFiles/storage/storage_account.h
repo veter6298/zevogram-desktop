@@ -47,7 +47,7 @@ struct ReadSettingsContext;
 struct FileReadDescriptor;
 } // namespace details
 
-struct OwpengramServerSelection {
+struct ZevoGramServerSelection {
 	QString id;
 	QString host;
 	int port = 0;
@@ -94,18 +94,18 @@ public:
 	void writeSessionSettings();
 	void writeMtpData();
 	void writeMtpConfig();
-	void writeOwpengramServer(
+	void writeZevoGramServer(
 		const QString &id,
 		const QString &host,
 		int port);
-	[[nodiscard]] std::optional<OwpengramServerSelection> readOwpengramServer() const;
-	[[nodiscard]] QString owpengramServerFallbackPath() const;
-	void writeOwpengramServerFallback(
+	[[nodiscard]] std::optional<ZevoGramServerSelection> readZevoGramServer() const;
+	[[nodiscard]] QString zevogramServerFallbackPath() const;
+	void writeZevoGramServerFallback(
 		const QString &id,
 		const QString &host,
 		int port);
-	[[nodiscard]] auto readOwpengramServerFallback() const
-		-> std::optional<OwpengramServerSelection>;
+	[[nodiscard]] auto readZevoGramServerFallback() const
+		-> std::optional<ZevoGramServerSelection>;
 
 	void registerDraftSource(
 		not_null<History*> history,

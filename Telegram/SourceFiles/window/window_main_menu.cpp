@@ -11,7 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/event_filter.h"
 #include "base/qt_signal_producer.h"
 #include "boxes/about_box.h"
-#include "boxes/owpengram_server_details_box.h"
+#include "boxes/zevogram_server_details_box.h"
 #include "boxes/peer_list_controllers.h"
 #include "boxes/premium_preview_box.h"
 #include "calls/group/calls_group_common.h"
@@ -38,7 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_domain.h"
 #include "main/main_session.h"
 #include "main/main_session_settings.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 #include "mtproto/mtproto_config.h"
 #include "settings/sections/settings_advanced.h"
 #include "settings/sections/settings_calls.h"
@@ -806,7 +806,7 @@ void MainMenu::setupServerFooter() {
 	_server->setLink(
 		1,
 		std::make_shared<LambdaClickHandler>([=] {
-			const auto server = Owpengram::CurrentServerForAccount(
+			const auto server = ZevoGram::CurrentServerForAccount(
 				&_controller->session().account());
 			_controller->show(Box<ServerDetailsBox>(
 				server,
@@ -816,7 +816,7 @@ void MainMenu::setupServerFooter() {
 }
 
 void MainMenu::updateServerFooter() {
-	const auto server = Owpengram::CurrentServerForAccount(
+	const auto server = ZevoGram::CurrentServerForAccount(
 		&_controller->session().account());
 	const auto endpoint = server.host
 		+ u":"_q

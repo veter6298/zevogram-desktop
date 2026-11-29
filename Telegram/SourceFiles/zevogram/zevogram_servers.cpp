@@ -5,7 +5,7 @@ the official desktop application for the Telegram messaging service.
 For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 
 #include "core/application.h"
 #include "crl/crl_on_main.h"
@@ -33,11 +33,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QUuid>
 #include <QtNetwork/QTcpSocket>
 
-namespace Owpengram {
+namespace ZevoGram {
 namespace {
 
-const auto kServersFile = u"owpengram_servers.json"_q;
-const auto kServerLogosDir = u"owpengram_server_logos"_q;
+const auto kServersFile = u"zevogram_servers.json"_q;
+const auto kServerLogosDir = u"zevogram_server_logos"_q;
 constexpr auto kCheckTimeoutMs = 3000;
 constexpr auto kConnectTimeoutMs = 30000;
 const auto kOfficialDefaultHost = u"144.31.34.156"_q;
@@ -81,13 +81,13 @@ void WriteCustomServersJson(const QJsonArray &array) {
 	file.write(QJsonDocument(array).toJson(QJsonDocument::Compact));
 }
 
-[[nodiscard]] std::optional<Storage::OwpengramServerSelection>
+[[nodiscard]] std::optional<Storage::ZevoGramServerSelection>
 ReadSavedServerSelection(not_null<Main::Account*> account) {
-	return account->local().readOwpengramServer();
+	return account->local().readZevoGramServer();
 }
 
 [[nodiscard]] bool SelectionEqualsServer(
-		const Storage::OwpengramServerSelection &selection,
+		const Storage::ZevoGramServerSelection &selection,
 		const Server &server) {
 	return (selection.id == server.id)
 		&& (selection.host == server.host)
@@ -288,7 +288,7 @@ void ApplyServerToDcOptions(
 } // namespace
 
 [[nodiscard]] Server ServerFromStoredSelection(
-		const Storage::OwpengramServerSelection &selection) {
+		const Storage::ZevoGramServerSelection &selection) {
 	if (const auto known = FindServer(selection.id)) {
 		auto result = *known;
 		result.host = selection.host;
@@ -304,8 +304,8 @@ void ApplyServerToDcOptions(
 	// } else
 	if (selection.id == QString::fromLatin1(kOfficialServerId)) {
 		result = OfficialServer();
-	} else if (selection.id == QString::fromLatin1(kSumeGramTestServerId)) {
-		result = SumeGramTestServer();
+	} else if (selection.id == QString::fromLatin1(kZevoGramTestServerId)) {
+		result = ZevoGramTestServer();
 	} else if (selection.id == QString::fromLatin1(kLocalTestServerId)) {
 		result = LocalTestServer();
 	} else {
@@ -330,8 +330,8 @@ QString TelegramLogoPath() {
 Server TelegramServer() {
 	auto result = Server();
 	result.id = QString::fromLatin1(kTelegramServerId);
-	result.name = tr::lng_owpengram_server_telegram_name(tr::now);
-	result.description = tr::lng_owpengram_server_telegram_description(tr::now);
+	result.name = tr::lng_zevogram_server_telegram_name(tr::now);
+	result.description = tr::lng_zevogram_server_telegram_description(tr::now);
 	result.host = u"149.154.167.51"_q;
 	result.port = 443;
 	result.logoPath = TelegramLogoPath();
@@ -345,8 +345,8 @@ Server TelegramServer() {
 Server OfficialServer() {
 	auto result = Server();
 	result.id = QString::fromLatin1(kOfficialServerId);
-	result.name = tr::lng_owpengram_server_official_name(tr::now);
-	result.description = tr::lng_owpengram_server_official_description(tr::now);
+	result.name = tr::lng_zevogram_server_official_name(tr::now);
+	result.description = tr::lng_zevogram_server_official_description(tr::now);
 	result.logoPath = DefaultLogoPath();
 	result.isOfficial = true;
 	result.host = kOfficialDefaultHost;
@@ -357,7 +357,7 @@ Server OfficialServer() {
 	return result;
 }
 
-const auto kSumeGramTestRsaPublicKey = u"\
+const auto kZevoGramTestRsaPublicKey = u"\
 -----BEGIN PUBLIC KEY-----\n\
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtjWhUFH6KfmrdFySSb3C\n\
 ORowbtVEB1fZd4Cr1eOtAxXFEJcfioy5p+v4R0LyQmXUH4FcsBT50ECWwj6BdGgp\n\
@@ -368,16 +368,16 @@ b2vMtfmlJ1GDNfpUQjaDo4t/NAIHmhH6ErfaWIm9PgvRoEGc/YII5DfYRiuj4uFC\n\
 3wIDAQAB\n\
 -----END PUBLIC KEY-----"_q;
 
-Server SumeGramTestServer() {
+Server ZevoGramTestServer() {
 	auto result = Server();
-	result.id = QString::fromLatin1(kSumeGramTestServerId);
-	result.name = tr::lng_owpengram_server_sumegramtest_name(tr::now);
-	result.description = tr::lng_owpengram_server_sumegramtest_description(tr::now);
+	result.id = QString::fromLatin1(kZevoGramTestServerId);
+	result.name = tr::lng_zevogram_server_zevogramtest_name(tr::now);
+	result.description = tr::lng_zevogram_server_zevogramtest_description(tr::now);
 	result.logoPath = TelegramLogoPath();
 	result.isOfficial = true;
 	result.host = u"2.27.98.189"_q;
 	result.port = 2498;
-	result.rsaPublicKey = kSumeGramTestRsaPublicKey;
+	result.rsaPublicKey = kZevoGramTestRsaPublicKey;
 	result.multiDc = false;
 	result.mainDcId = 1;
 	return result;
@@ -396,8 +396,8 @@ pNSgid1Sheqoxw2pSy51X+ChJssNKq2hIQIDAQAB\n\
 Server LocalTestServer() {
 	auto result = Server();
 	result.id = QString::fromLatin1(kLocalTestServerId);
-	result.name = tr::lng_owpengram_server_localtest_name(tr::now);
-	result.description = tr::lng_owpengram_server_localtest_description(tr::now);
+	result.name = tr::lng_zevogram_server_localtest_name(tr::now);
+	result.description = tr::lng_zevogram_server_localtest_description(tr::now);
 	result.logoPath = TelegramLogoPath();
 	result.isOfficial = true;
 	result.host = u"192.168.0.100"_q;
@@ -507,9 +507,9 @@ void RestoreServerToConfig(
 	const auto selection = ReadSavedServerSelection(account);
 	if (!selection) {
 		// No saved server means server selection hasn't happened yet.
-		// If the config somehow has locked options (inherited from an owpengram
+		// If the config somehow has locked options (inherited from an zevogram
 		// fallback config), unlock it so the new account doesn't silently talk
-		// to owpengram before the user picks a server.
+		// to zevogram before the user picks a server.
 		if (config->dcOptions().optionsLocked()) {
 			config->dcOptions().setOptionsLocked(false);
 		}
@@ -521,14 +521,14 @@ void RestoreServerToConfig(
 	}
 	if (server.isTelegram) {
 		// A locked config means the account was previously on a single-server
-		// backend (owpengram/custom), which force-maps every dc_id
+		// backend (zevogram/custom), which force-maps every dc_id
 		// 1..5 onto that one non-Telegram host (see the single-server branch
 		// of ApplyServerToDcOptions below). In that case DC1/3/4/5 are
 		// poisoned with the wrong address and must be fully reset, not
 		// preserved — otherwise the client silently keeps talking to the old
 		// server on those DCs while believing it's connected to Telegram
 		// (this was the actual cause of "new account can't connect" after a
-		// prior owpengram login: AuthKey/RSA and empty dc_options errors).
+		// prior zevogram login: AuthKey/RSA and empty dc_options errors).
 		//
 		// When the config was NOT locked (a genuine prior Telegram session),
 		// keep the existing optimization: restore RSA keys and unlock, but
@@ -644,7 +644,7 @@ void ApplyServerToAccount(
 	if (previous && SelectionEqualsServer(*previous, server)) {
 		return;
 	}
-	account->local().writeOwpengramServer(
+	account->local().writeZevoGramServer(
 		server.id,
 		server.host,
 		server.port);
@@ -704,4 +704,4 @@ void CheckServerOnline(
 	});
 }
 
-} // namespace Owpengram
+} // namespace ZevoGram

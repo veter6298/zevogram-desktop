@@ -307,12 +307,12 @@ PRIVATE
     boxes/choose_filter_box.h
     boxes/connection_box.cpp
     boxes/connection_box.h
-    boxes/owpengram_add_server_box.cpp
-    boxes/owpengram_add_server_box.h
-    boxes/owpengram_connecting_box.cpp
-    boxes/owpengram_connecting_box.h
-    boxes/owpengram_server_details_box.cpp
-    boxes/owpengram_server_details_box.h
+    boxes/zevogram_add_server_box.cpp
+    boxes/zevogram_add_server_box.h
+    boxes/zevogram_connecting_box.cpp
+    boxes/zevogram_connecting_box.h
+    boxes/zevogram_server_details_box.cpp
+    boxes/zevogram_server_details_box.h
     boxes/create_poll_box.cpp
     boxes/create_poll_box.h
     boxes/delete_messages_box.cpp
@@ -1575,8 +1575,8 @@ PRIVATE
     mtproto/facade.h
     mtproto/mtp_instance.cpp
     mtproto/mtp_instance.h
-    owpengram/owpengram_servers.cpp
-    owpengram/owpengram_servers.h
+    zevogram/zevogram_servers.cpp
+    zevogram/zevogram_servers.h
     mtproto/proxy_check.cpp
     mtproto/proxy_check.h
     mtproto/sender.h
@@ -2239,9 +2239,9 @@ else()
 endif()
 
 if (build_macstore)
-    set(bundle_identifier "org.owpengram.desktop")
+    set(bundle_identifier "org.zevogram.desktop")
     set(bundle_entitlements "Telegram Lite.entitlements")
-    set(output_name "OwpenGram Lite")
+    set(output_name "ZevoGram Lite")
     target_link_options(Telegram
     PRIVATE
         -F${libs_loc}/breakpad/src/client/mac/build/Release
@@ -2402,6 +2402,7 @@ if (NOT DESKTOP_APP_DISABLE_AUTOUPDATE AND NOT build_macstore AND NOT build_wins
         _other/updater_osx.m
         _other/updater.h
     )
+    target_include_directories(Updater PRIVATE ${src_loc})
 
     set_target_properties(Updater PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY ${output_folder}
@@ -2488,34 +2489,34 @@ if (LINUX AND DESKTOP_APP_USE_PACKAGED)
     # get a distinct app id/icon so they don't collide with a Release install
     # and so Debug and Release are visually distinguishable in the panel/tray.
     if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-        set(linux_app_id "org.owpengram.desktop.Debug")
+        set(linux_app_id "org.zevogram.desktop.Debug")
         set(linux_icon_suffix "_debug")
     else()
-        set(linux_app_id "org.owpengram.desktop")
+        set(linux_app_id "org.zevogram.desktop")
         set(linux_icon_suffix "")
     endif()
 
-    configure_file("../lib/xdg/org.owpengram.desktop.desktop" "${CMAKE_CURRENT_BINARY_DIR}/org.owpengram.desktop.desktop" @ONLY)
-    configure_file("../lib/xdg/org.owpengram.desktop.service" "${CMAKE_CURRENT_BINARY_DIR}/org.owpengram.desktop.service" @ONLY)
-    configure_file("../lib/xdg/org.owpengram.desktop.metainfo.xml" "${CMAKE_CURRENT_BINARY_DIR}/org.owpengram.desktop.metainfo.xml" @ONLY)
+    configure_file("../lib/xdg/org.zevogram.desktop.desktop" "${CMAKE_CURRENT_BINARY_DIR}/org.zevogram.desktop.desktop" @ONLY)
+    configure_file("../lib/xdg/org.zevogram.desktop.service" "${CMAKE_CURRENT_BINARY_DIR}/org.zevogram.desktop.service" @ONLY)
+    configure_file("../lib/xdg/org.zevogram.desktop.metainfo.xml" "${CMAKE_CURRENT_BINARY_DIR}/org.zevogram.desktop.metainfo.xml" @ONLY)
 
-    file(READ "${CMAKE_CURRENT_BINARY_DIR}/org.owpengram.desktop.desktop" linux_desktop_file_contents)
-    string(REPLACE "org.owpengram.desktop" "${linux_app_id}" linux_desktop_file_contents "${linux_desktop_file_contents}")
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/org.owpengram.desktop.desktop" "${linux_desktop_file_contents}")
+    file(READ "${CMAKE_CURRENT_BINARY_DIR}/org.zevogram.desktop.desktop" linux_desktop_file_contents)
+    string(REPLACE "org.zevogram.desktop" "${linux_app_id}" linux_desktop_file_contents "${linux_desktop_file_contents}")
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/org.zevogram.desktop.desktop" "${linux_desktop_file_contents}")
 
-    generate_appstream_changelog(Telegram "${CMAKE_SOURCE_DIR}/changelog.txt" "${CMAKE_CURRENT_BINARY_DIR}/org.owpengram.desktop.metainfo.xml")
+    generate_appstream_changelog(Telegram "${CMAKE_SOURCE_DIR}/changelog.txt" "${CMAKE_CURRENT_BINARY_DIR}/org.zevogram.desktop.metainfo.xml")
     install(TARGETS Telegram RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" BUNDLE DESTINATION "${CMAKE_INSTALL_BINDIR}")
-    install(FILES "Resources/OwpenGram/art/icon16${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16/apps" RENAME "${linux_app_id}.png")
-    install(FILES "Resources/OwpenGram/art/icon32${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32/apps" RENAME "${linux_app_id}.png")
-    install(FILES "Resources/OwpenGram/art/icon48${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48/apps" RENAME "${linux_app_id}.png")
-    install(FILES "Resources/OwpenGram/art/icon64${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64/apps" RENAME "${linux_app_id}.png")
-    install(FILES "Resources/OwpenGram/art/icon128${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128/apps" RENAME "${linux_app_id}.png")
-    install(FILES "Resources/OwpenGram/art/icon256${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256/apps" RENAME "${linux_app_id}.png")
-    install(FILES "Resources/OwpenGram/art/icon512${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512/apps" RENAME "${linux_app_id}.png")
-    install(FILES "Resources/OwpenGram/icons/tray_monochrome.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "${linux_app_id}-symbolic.svg")
-    install(FILES "Resources/OwpenGram/icons/tray_monochrome_attention.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "${linux_app_id}-attention-symbolic.svg")
-    install(FILES "Resources/OwpenGram/icons/tray_monochrome_mute.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "${linux_app_id}-mute-symbolic.svg")
-    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.owpengram.desktop.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications" RENAME "${linux_app_id}.desktop")
-    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.owpengram.desktop.service" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services")
-    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.owpengram.desktop.metainfo.xml" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo")
+    install(FILES "Resources/ZevoGram/art/icon16${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16/apps" RENAME "${linux_app_id}.png")
+    install(FILES "Resources/ZevoGram/art/icon32${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32/apps" RENAME "${linux_app_id}.png")
+    install(FILES "Resources/ZevoGram/art/icon48${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48/apps" RENAME "${linux_app_id}.png")
+    install(FILES "Resources/ZevoGram/art/icon64${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64/apps" RENAME "${linux_app_id}.png")
+    install(FILES "Resources/ZevoGram/art/icon128${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128/apps" RENAME "${linux_app_id}.png")
+    install(FILES "Resources/ZevoGram/art/icon256${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256/apps" RENAME "${linux_app_id}.png")
+    install(FILES "Resources/ZevoGram/art/icon512${linux_icon_suffix}.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512/apps" RENAME "${linux_app_id}.png")
+    install(FILES "Resources/ZevoGram/icons/tray_monochrome.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "${linux_app_id}-symbolic.svg")
+    install(FILES "Resources/ZevoGram/icons/tray_monochrome_attention.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "${linux_app_id}-attention-symbolic.svg")
+    install(FILES "Resources/ZevoGram/icons/tray_monochrome_mute.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "${linux_app_id}-mute-symbolic.svg")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.zevogram.desktop.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications" RENAME "${linux_app_id}.desktop")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.zevogram.desktop.service" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.zevogram.desktop.metainfo.xml" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo")
 endif()

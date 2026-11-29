@@ -97,7 +97,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/boxes/confirm_box.h"
 #include "core/cached_webview_availability.h"
 #include "styles/style_window.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 
 #include <QtCore/QStandardPaths>
 #include <QtCore/QMimeDatabase>
@@ -1200,11 +1200,11 @@ bool Application::openLocalUrl(const QString &url, QVariant context) {
 	// owpg://oauth?token=... and owpg://resolve?domain=oauth&startapp=... are
 	// command-style links (mirroring tg://oauth / tg://resolve), not the
 	// owpg://<server-host>/<rest> invite/username form below — they carry no
-	// "/" after the host, so openOwpengramUrl's host-based routing would just
+	// "/" after the host, so openZevoGramUrl's host-based routing would just
 	// drop them (slash <= 0). Convert to the equivalent tg:// command and
 	// dispatch it directly on the current session, same as
-	// openOwpengramUrl does for host-routed links, bypassing the
-	// Telegram-only guard further below (this must work on OwpenGram
+	// openZevoGramUrl does for host-routed links, bypassing the
+	// Telegram-only guard further below (this must work on ZevoGram
 	// accounts too).
 	static const auto kOwpgCommandRe = QRegularExpression(
 		u"^owpg://(oauth|resolve)(\\?.*)?$"_q,
@@ -1231,12 +1231,12 @@ bool Application::openLocalUrl(const QString &url, QVariant context) {
 		return openCustomUrl("tg://", LocalUrlHandlers(), tgUrl, tgContext);
 	}
 
-	// OwpenGram self-hosted links (owpg://<host>/<rest>) are routed to the matching
+	// ZevoGram self-hosted links (owpg://<host>/<rest>) are routed to the matching
 	// server account and handled with the standard tg:// handlers, bypassing the
 	// official-Telegram guard below.
 	if (urlTrimmed.startsWith(u"owpg://"_q, Qt::CaseInsensitive)
 		&& !passcodeLocked()) {
-		return openOwpengramUrl(urlTrimmed, context);
+		return openZevoGramUrl(urlTrimmed, context);
 	}
 
 	const auto protocol = u"tg://"_q;
@@ -1245,7 +1245,7 @@ bool Application::openLocalUrl(const QString &url, QVariant context) {
 
 		// tg:// (and t.me) links require a Telegram account.
 		const auto isTgAccount = [](not_null<Main::Account*> acc) {
-			return Owpengram::CurrentServerForAccount(acc).isTelegram;
+			return ZevoGram::CurrentServerForAccount(acc).isTelegram;
 		};
 		const auto my = context.value<ClickHandlerContext>();
 
@@ -1268,8 +1268,8 @@ bool Application::openLocalUrl(const QString &url, QVariant context) {
 				_lastActivePrimaryWindow->activate();
 				_lastActivePrimaryWindow->show(
 					Ui::MakeInformBox(telegramAccount
-						? tr::lng_owpengram_tg_link_switch_account(tr::now)
-						: tr::lng_owpengram_tg_link_no_account(tr::now)));
+						? tr::lng_zevogram_tg_link_switch_account(tr::now)
+						: tr::lng_zevogram_tg_link_no_account(tr::now)));
 			}
 			return true;
 		}
@@ -1296,7 +1296,7 @@ bool Application::openLocalUrl(const QString &url, QVariant context) {
 	return openCustomUrl("tg://", LocalUrlHandlers(), url, context);
 }
 
-bool Application::openOwpengramUrl(const QString &url, QVariant context) {
+bool Application::openZevoGramUrl(const QString &url, QVariant context) {
 	// owpg://<host>/<rest> — <host> is the server link host (me_url_prefix), <rest>
 	// is the usual t.me path (+invite, username, ...). Route to the matching server
 	// account and reuse the standard tg:// handlers (no official-Telegram guard).
@@ -1354,7 +1354,7 @@ bool Application::openOwpengramUrl(const QString &url, QVariant context) {
 		if (_lastActivePrimaryWindow) {
 			_lastActivePrimaryWindow->activate();
 			_lastActivePrimaryWindow->show(Ui::MakeInformBox(
-				tr::lng_owpengram_owpg_other_server(tr::now) + u"\n"_q + host));
+				tr::lng_zevogram_owpg_other_server(tr::now) + u"\n"_q + host));
 		}
 		return true;
 	}
@@ -2160,9 +2160,9 @@ void Application::RegisterUrlScheme() {
 		.displayAppDescription = AppName.utf16(),
 	});
 
-	// OwpenGram self-hosted link scheme, registered in the OS alongside tg:// so
+	// ZevoGram self-hosted link scheme, registered in the OS alongside tg:// so
 	// owpg://<host>/<rest> links open the app from anywhere (any prefix host, no
-	// per-host config). Dispatched by openLocalUrl -> openOwpengramUrl.
+	// per-host config). Dispatched by openLocalUrl -> openZevoGramUrl.
 	base::Platform::RegisterUrlScheme(base::Platform::UrlSchemeDescriptor{
 		.executable = Platform::ExecutablePathForShortcuts(),
 		.arguments = arguments,

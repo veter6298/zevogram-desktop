@@ -15,7 +15,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = (Resolve-Path (Join-Path $ScriptDir '..')).Path
 $TelegramDir = Join-Path $RepoRoot 'Telegram'
 $DcOptionsFile = Join-Path $RepoRoot 'Telegram\SourceFiles\mtproto\mtproto_dc_options.cpp'
-$OfficialServerFile = Join-Path $RepoRoot 'Telegram\SourceFiles\owpengram\owpengram_servers.cpp'
+$OfficialServerFile = Join-Path $RepoRoot 'Telegram\SourceFiles\zevogram\zevogram_servers.cpp'
 $SolutionPath = Join-Path $RepoRoot 'out\Telegram.sln'
 $LibrariesRoot = (Resolve-Path (Join-Path $RepoRoot '..')).Path
 $LibrariesMarker = Join-Path $LibrariesRoot 'Libraries\win64\local'
@@ -67,7 +67,7 @@ function Patch-Server([string]$Address, [int]$Port) {
     # The binary is now server-agnostic: kBuiltInDcs keeps the real Telegram data
     # centers and self-hosted servers are chosen at runtime (no rebuild needed to
     # switch). This step only updates the default address of the built-in
-    # "owpengram" profile (kOfficialDefaultHost/Port) as a convenience.
+    # "zevogram" profile (kOfficialDefaultHost/Port) as a convenience.
     $ip = $Address
     $portNum = $Port
 
@@ -78,13 +78,13 @@ function Patch-Server([string]$Address, [int]$Port) {
     $hostPattern = '(const auto kOfficialDefaultHost = u")([^"]*)("_q;)'
     $portPattern = '(constexpr auto kOfficialDefaultPort = )(\d+)(;)'
     if (-not ([regex]::IsMatch($officialContent, $hostPattern) -and [regex]::IsMatch($officialContent, $portPattern))) {
-        throw 'kOfficialDefaultHost/kOfficialDefaultPort not found in owpengram_servers.cpp'
+        throw 'kOfficialDefaultHost/kOfficialDefaultPort not found in zevogram_servers.cpp'
     }
     $officialContent = [regex]::Replace($officialContent, $hostPattern, { param($m) $m.Groups[1].Value + $ip + $m.Groups[3].Value })
     $officialContent = [regex]::Replace($officialContent, $portPattern, "`${1}$portNum`${3}")
     [System.IO.File]::WriteAllText($OfficialServerFile, $officialContent, (New-Object System.Text.UTF8Encoding $false))
 
-    Write-Ok "owpengram default profile set: ${ip}:$portNum (built-in DCs unchanged)"
+    Write-Ok "zevogram default profile set: ${ip}:$portNum (built-in DCs unchanged)"
 }
 
 function Find-VcVars {
@@ -167,7 +167,7 @@ function Invoke-Vs([string]$Command, [string]$WorkingDirectory, [string]$Label) 
 
 try {
     Write-Host ''
-    Write-Host 'OwpenGram Desktop build' -ForegroundColor Cyan
+    Write-Host 'ZevoGram Desktop build' -ForegroundColor Cyan
     Write-Host "Repo: $RepoRoot"
     Write-Host 'Tip: run build-desktop.cmd from cmd or PowerShell (not Git Bash).' -ForegroundColor DarkGray
     Write-Host ''
@@ -194,10 +194,10 @@ try {
     Write-Ok "Build type: $Configuration"
 
     # Servers are now chosen at runtime, so no address/port input is needed.
-    # Patching the owpengram default profile is optional: it only runs when both
+    # Patching the zevogram default profile is optional: it only runs when both
     # -ServerHost and -ServerPort are passed explicitly.
     if (-not [string]::IsNullOrWhiteSpace($ServerHost) -and $ServerPort -gt 0) {
-        Write-Step "Set owpengram default profile -> ${ServerHost}:$ServerPort (optional)"
+        Write-Step "Set zevogram default profile -> ${ServerHost}:$ServerPort (optional)"
         Patch-Server -Address $ServerHost -Port $ServerPort
     } else {
         Write-Ok 'Server is selected at runtime; skipping default-profile patch.'
@@ -251,7 +251,7 @@ try {
     $build = "msbuild `"$SolutionPath`" /t:Telegram /p:Configuration=$Configuration /m /nr:false /v:minimal"
     Invoke-Vs -Command $build -WorkingDirectory $RepoRoot -Label 'build'
 
-    foreach ($name in @('OwpenGram.exe', 'Telegram.exe')) {
+    foreach ($name in @('ZevoGram.exe', 'Telegram.exe')) {
         $exe = Join-Path $RepoRoot "out\$Configuration\$name"
         if (Test-Path $exe) {
             Write-Ok "EXE: $exe"

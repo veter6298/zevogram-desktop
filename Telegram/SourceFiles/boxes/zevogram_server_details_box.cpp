@@ -5,11 +5,11 @@ the official desktop application for the Telegram messaging service.
 For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
-#include "boxes/owpengram_server_details_box.h"
+#include "boxes/zevogram_server_details_box.h"
 
 #include "base/weak_ptr.h"
 #include "lang/lang_keys.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/painter.h"
 #include "ui/widgets/buttons.h"
@@ -109,7 +109,7 @@ DescriptionSection::DescriptionSection(QWidget *parent, const QString &text)
 : RpWidget(parent)
 , _title(
 	this,
-	tr::lng_owpengram_server_details_description(tr::now),
+	tr::lng_zevogram_server_details_description(tr::now),
 	st::introServerDetailsSectionTitle)
 , _box(this) {
 	_text = Ui::CreateChild<DescriptionText>(_box.get(), text);
@@ -176,7 +176,7 @@ HeaderRow::HeaderRow(
 	const auto logoSize = st::introServerCardLogo;
 	_logo->resize(logoSize, logoSize);
 	_logo->paintRequest(
-	) | rpl::on_next([=, path = Owpengram::ResolveServerLogoPath(logoPath)] {
+	) | rpl::on_next([=, path = ZevoGram::ResolveServerLogoPath(logoPath)] {
 		auto p = QPainter(_logo.data());
 		PainterHighQualityEnabler hq(p);
 		if (path.isEmpty()) {
@@ -249,7 +249,7 @@ private:
 };
 StatusBlock::StatusBlock(QWidget *parent)
 : RpWidget(parent)
-, _status(this, tr::lng_owpengram_server_checking(tr::now), st::introServerCardStatusOnline)
+, _status(this, tr::lng_zevogram_server_checking(tr::now), st::introServerCardStatusOnline)
 , _latency(this, QString(), st::introServerDetailsStatusLatency) {
 	const auto padding = st::introServerDetailsStatusBlock;
 	resize(parent->width(), padding.top() + _status->height() + padding.bottom());
@@ -257,13 +257,13 @@ StatusBlock::StatusBlock(QWidget *parent)
 void StatusBlock::setOnline(bool online, int latencyMs) {
 	_online = online;
 	_status->setText(online
-		? tr::lng_owpengram_server_online(tr::now)
-		: tr::lng_owpengram_server_offline(tr::now));
+		? tr::lng_zevogram_server_online(tr::now)
+		: tr::lng_zevogram_server_offline(tr::now));
 	_status->setTextColorOverride(online
 		? st::windowActiveTextFg->c
 		: st::attentionButtonFg->c);
 	_latency->setText(online && latencyMs >= 0
-		? tr::lng_owpengram_server_latency(
+		? tr::lng_zevogram_server_latency(
 			tr::now,
 			lt_latency,
 			QString::number(latencyMs))
@@ -320,8 +320,8 @@ void StatusBlock::resizeEvent(QResizeEvent *e) {
 } // namespace
 ServerDetailsBox::ServerDetailsBox(
 	QWidget*,
-	Owpengram::Server server,
-	Fn<void(const Owpengram::Server&)> connect,
+	ZevoGram::Server server,
+	Fn<void(const ZevoGram::Server&)> connect,
 	Fn<void()> removed,
 	Fn<void()> edit)
 : _server(std::move(server))
@@ -350,13 +350,13 @@ ServerDetailsBox::ServerDetailsBox(
 	_content->add(
 		object_ptr<DetailRow>(
 			_content,
-			tr::lng_owpengram_server_details_host(tr::now),
+			tr::lng_zevogram_server_details_host(tr::now),
 			_server.host),
 		rowMargin);
 	_content->add(
 		object_ptr<DetailRow>(
 			_content,
-			tr::lng_owpengram_server_details_port(tr::now),
+			tr::lng_zevogram_server_details_port(tr::now),
 			_server.port > 0 ? QString::number(_server.port) : u"—"_q),
 		rowMargin);
 	_content->add(
@@ -367,7 +367,7 @@ ServerDetailsBox::ServerDetailsBox(
 	_content->add(
 		object_ptr<Ui::FlatLabel>(
 			_content,
-			tr::lng_owpengram_server_details_status(tr::now),
+			tr::lng_zevogram_server_details_status(tr::now),
 			st::introServerDetailsSectionTitle),
 		sectionMargin);
 	_statusBlock = _content->add(
@@ -375,13 +375,13 @@ ServerDetailsBox::ServerDetailsBox(
 		st::boxRowPadding + QMargins(0, st::introServerDetailsRowSkip, 0, 0));
 }
 void ServerDetailsBox::prepare() {
-	setTitle(tr::lng_owpengram_server_details_title());
+	setTitle(tr::lng_zevogram_server_details_title());
 	if (_connect) {
-		if (Owpengram::IsRemovableServer(_server)) {
+		if (ZevoGram::IsRemovableServer(_server)) {
 			const auto weak = base::make_weak(this);
-			addLeftButton(tr::lng_owpengram_server_delete(), [=] {
+			addLeftButton(tr::lng_zevogram_server_delete(), [=] {
 				getDelegate()->show(Ui::MakeConfirmBox({
-					.text = tr::lng_owpengram_server_delete_confirm(
+					.text = tr::lng_zevogram_server_delete_confirm(
 						tr::now,
 						lt_name,
 						_server.name),
@@ -390,7 +390,7 @@ void ServerDetailsBox::prepare() {
 							close();
 							return;
 						}
-						if (Owpengram::RemoveCustomServer(_server.id)) {
+						if (ZevoGram::RemoveCustomServer(_server.id)) {
 							if (_removed) {
 								_removed();
 							}
@@ -398,17 +398,17 @@ void ServerDetailsBox::prepare() {
 						}
 						close();
 					}),
-					.confirmText = tr::lng_owpengram_server_delete(),
+					.confirmText = tr::lng_zevogram_server_delete(),
 					.confirmStyle = &st::attentionBoxButton,
 				}));
 			}, st::attentionBoxButton);
 		}
-		addButton(tr::lng_owpengram_server_join(), [=] {
+		addButton(tr::lng_zevogram_server_join(), [=] {
 			_connect(_server);
 			closeBox();
 		});
 		addButton(tr::lng_cancel(), [=] { closeBox(); });
-		if (_edit && Owpengram::IsRemovableServer(_server)) {
+		if (_edit && ZevoGram::IsRemovableServer(_server)) {
 			addButton(tr::lng_proxy_menu_edit(), [=] {
 				const auto edit = _edit;
 				closeBox();
@@ -419,7 +419,7 @@ void ServerDetailsBox::prepare() {
 		addButton(tr::lng_close(), [=] { closeBox(); });
 	}
 	setDimensionsToContent(st::boxWidth, _content);
-	Owpengram::CheckServerOnline(_server, crl::guard(this, [=](
+	ZevoGram::CheckServerOnline(_server, crl::guard(this, [=](
 			bool online,
 			int latencyMs) {
 		if (const auto status = _statusBlock.data()) {

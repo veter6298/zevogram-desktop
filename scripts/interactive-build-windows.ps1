@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Interactive OwpenGram Desktop build helper for Windows (x64).
+  Interactive ZevoGram Desktop build helper for Windows (x64).
 
 .DESCRIPTION
   Patches server DC options, updates submodules, runs prepare/configure,
@@ -20,10 +20,10 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = (Resolve-Path (Join-Path $ScriptDir '..')).Path
 $TelegramDir = Join-Path $RepoRoot 'Telegram'
 $DcOptionsFile = Join-Path $RepoRoot 'Telegram\SourceFiles\mtproto\mtproto_dc_options.cpp'
-$OfficialServerFile = Join-Path $RepoRoot 'Telegram\SourceFiles\owpengram\owpengram_servers.cpp'
-$ConfigFile = Join-Path $RepoRoot '.owpengram-build.local.json'
+$OfficialServerFile = Join-Path $RepoRoot 'Telegram\SourceFiles\zevogram\zevogram_servers.cpp'
+$ConfigFile = Join-Path $RepoRoot '.zevogram-build.local.json'
 $SolutionPath = Join-Path $RepoRoot 'out\Telegram.sln'
-# prepare.py chdirs 4 levels up from Telegram/build/prepare -> parent owpengram folder
+# prepare.py chdirs 4 levels up from Telegram/build/prepare -> parent zevogram folder
 $LibrariesRoot = (Resolve-Path (Join-Path $RepoRoot '..')).Path
 $LibrariesMarker = Join-Path $LibrariesRoot 'Libraries\win64\local'
 
@@ -431,7 +431,7 @@ function Set-ServerEndpoint {
 
     $content = Get-Content -Path $DcOptionsFile -Raw -Encoding UTF8
 
-    # Only touch active OwpenGram arrays (not the big block inside /** ... **/).
+    # Only touch active ZevoGram arrays (not the big block inside /** ... **/).
     $blockPattern = '(const BuiltInDc kBuiltInDcs(?:Test)?\[\] = \{\s*\r?\n\s*\{\s*1,\s*")([^"]*)("\s*,\s*)(\d+)(\s*\},\s*\r?\n\s*\};)'
 
     $matches = [regex]::Matches($content, $blockPattern)
@@ -477,7 +477,7 @@ function Set-ServerEndpoint {
     $hostPattern = '(const auto kOfficialDefaultHost = u")([^"]*)("_q;)'
     $portPattern = '(constexpr auto kOfficialDefaultPort = )(\d+)(;)'
     if (-not ([regex]::IsMatch($officialContent, $hostPattern) -and [regex]::IsMatch($officialContent, $portPattern))) {
-        throw 'kOfficialDefaultHost/kOfficialDefaultPort not found in owpengram_servers.cpp'
+        throw 'kOfficialDefaultHost/kOfficialDefaultPort not found in zevogram_servers.cpp'
     }
     $officialContent = [regex]::Replace($officialContent, $hostPattern, { param($m) $m.Groups[1].Value + $ServerAddress + $m.Groups[3].Value })
     $officialContent = [regex]::Replace($officialContent, $portPattern, "`${1}$Port`${3}")
@@ -552,14 +552,14 @@ function Start-MsBuild {
     $cmd = "msbuild `"$SolutionPath`" /t:Telegram /p:Configuration=$Configuration /m /v:minimal"
     Invoke-InVsEnvironment -Command $cmd -WorkingDirectory $RepoRoot -Label "msbuild-$Configuration"
 
-    foreach ($name in @('OwpenGram.exe', 'Telegram.exe')) {
+    foreach ($name in @('ZevoGram.exe', 'Telegram.exe')) {
         $exe = Join-Path $RepoRoot "out\$Configuration\$name"
         if (Test-Path $exe) {
             Write-Ok "Binary: $exe"
             return
         }
     }
-    Write-WarnMsg "Build finished but exe not found under out\$Configuration\ (OwpenGram.exe / Telegram.exe)"
+    Write-WarnMsg "Build finished but exe not found under out\$Configuration\ (ZevoGram.exe / Telegram.exe)"
 }
 
 function Open-VisualStudioSolution {
@@ -691,11 +691,11 @@ function Show-Menu([hashtable]$Cfg) {
 
 # --- main ---
 try {
-    if ($RepoRoot -notmatch 'owpengram-desktop-client') {
+    if ($RepoRoot -notmatch 'zevogram-desktop-client') {
         Write-WarnMsg "Repo root: $RepoRoot"
     }
 
-    Write-Title 'OwpenGram Desktop - interactive Windows build'
+    Write-Title 'ZevoGram Desktop - interactive Windows build'
     Write-Host "Repository: $RepoRoot"
 
     $script:Cfg = Load-Config

@@ -167,7 +167,7 @@ jobs:
       - name: Check.
         if: env.ONLY_CACHE == 'false'
         run: |
-          filePath="out/Debug/OwpenGram"
+          filePath="out/Debug/ZevoGram"
           if test -f "$filePath"; then
             echo "Build successfully done! :)"
 
@@ -183,7 +183,7 @@ jobs:
         run: |
           cd out/Debug
           mkdir artifact
-          mv {OwpenGram,Updater} artifact/
+          mv {ZevoGram,Updater} artifact/
       - uses: actions/upload-artifact@v7
         if: env.UPLOAD_ARTIFACT == 'true'
         name: Upload artifact.

@@ -8,7 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #pragma once
 
 #include "ui/layers/box_content.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 
 namespace Ui {
 class FlatLabel;
@@ -21,8 +21,8 @@ class ServerDetailsBox : public Ui::BoxContent {
 public:
 	ServerDetailsBox(
 		QWidget*,
-		Owpengram::Server server,
-		Fn<void(const Owpengram::Server&)> connect,
+		ZevoGram::Server server,
+		Fn<void(const ZevoGram::Server&)> connect,
 		Fn<void()> removed = nullptr,
 		Fn<void()> edit = nullptr);
 
@@ -30,8 +30,8 @@ protected:
 	void prepare() override;
 
 private:
-	Owpengram::Server _server;
-	Fn<void(const Owpengram::Server&)> _connect;
+	ZevoGram::Server _server;
+	Fn<void(const ZevoGram::Server&)> _connect;
 	Fn<void()> _removed;
 	Fn<void()> _edit;
 	object_ptr<Ui::VerticalLayout> _content;

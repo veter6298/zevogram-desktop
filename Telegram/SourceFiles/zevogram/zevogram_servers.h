@@ -22,10 +22,10 @@ namespace MTP {
 class Config;
 } // namespace MTP
 
-namespace Owpengram {
+namespace ZevoGram {
 
 inline constexpr auto kOfficialServerId = "official";
-inline constexpr auto kSumeGramTestServerId = "sumegramtest";
+inline constexpr auto kZevoGramTestServerId = "zevogramtest";
 inline constexpr auto kTelegramServerId = "telegram";
 inline constexpr auto kLocalTestServerId = "localtest";
 
@@ -41,7 +41,7 @@ struct Server {
 	bool isTelegram = false;
 	// Multi-DC servers (Telegram) trust help.getConfig / the special loader to
 	// discover real alternate data-center addresses. Single-server backends
-	// (owpengram/MyTelegram/custom) are one physical machine, so every
+	// (zevogram/MyTelegram/custom) are one physical machine, so every
 	// dc_id is mapped onto the single host:port instead.
 	bool multiDc = false;
 	// Home data-center id. 0 = auto (multiDc -> 2, single-server -> 1).
@@ -54,7 +54,7 @@ struct Server {
 
 [[nodiscard]] Server TelegramServer();
 [[nodiscard]] Server OfficialServer();
-[[nodiscard]] Server SumeGramTestServer();
+[[nodiscard]] Server ZevoGramTestServer();
 [[nodiscard]] Server LocalTestServer();
 [[nodiscard]] std::vector<Server> ListServers();
 [[nodiscard]] std::optional<Server> FindServer(const QString &id);
@@ -113,4 +113,4 @@ void WaitForServerConnection(
 [[nodiscard]] QString TelegramLogoPath();
 [[nodiscard]] QString FormatEndpoint(const Server &server);
 
-} // namespace Owpengram
+} // namespace ZevoGram

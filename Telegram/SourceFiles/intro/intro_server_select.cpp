@@ -11,9 +11,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "intro/intro_widget.h"
 
 #include "boxes/abstract_box.h"
-#include "boxes/owpengram_add_server_box.h"
-#include "boxes/owpengram_connecting_box.h"
-#include "boxes/owpengram_server_details_box.h"
+#include "boxes/zevogram_add_server_box.h"
+#include "boxes/zevogram_connecting_box.h"
+#include "boxes/zevogram_server_details_box.h"
 #include "boxes/premium_limits_box.h"
 #include "main/main_session.h"
 #include "ui/layers/generic_box.h"
@@ -21,7 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_keys.h"
 #include "main/main_account.h"
 #include "main/main_domain.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/effects/animations.h"
 #include "ui/effects/ripple_animation.h"
@@ -45,7 +45,7 @@ class ServerRow final : public Ui::RippleButton {
 public:
 	ServerRow(
 		QWidget *parent,
-		Owpengram::Server server,
+		ZevoGram::Server server,
 		Fn<void()> details,
 		Fn<void()> join);
 
@@ -56,7 +56,7 @@ private:
 	void resizeEvent(QResizeEvent *e) override;
 	QImage prepareRippleMask() const override;
 
-	const Owpengram::Server _server;
+	const ZevoGram::Server _server;
 	const Fn<void()> _details;
 	const Fn<void()> _join;
 
@@ -74,7 +74,7 @@ private:
 
 ServerRow::ServerRow(
 	QWidget *parent,
-	Owpengram::Server server,
+	ZevoGram::Server server,
 	Fn<void()> details,
 	Fn<void()> join)
 : RippleButton(parent, st::defaultRippleAnimation)
@@ -85,24 +85,24 @@ ServerRow::ServerRow(
 , _name(this, _server.name, st::introServerRowName)
 , _endpoint(
 	this,
-	tr::lng_owpengram_server_endpoint_short(
+	tr::lng_zevogram_server_endpoint_short(
 		tr::now,
 		lt_host,
 		_server.host,
 		lt_port,
 		QString::number(_server.port)),
 	st::introServerRowEndpoint)
-, _status(this, tr::lng_owpengram_server_checking(tr::now), st::introServerRowStatus)
+, _status(this, tr::lng_zevogram_server_checking(tr::now), st::introServerRowStatus)
 , _latency(this, QString(), st::introServerRowLatency)
 , _joinButton(
 	this,
-	rpl::single(tr::lng_owpengram_server_join(tr::now)),
+	rpl::single(tr::lng_zevogram_server_join(tr::now)),
 	st::introServerRowJoinButton) {
 	const auto size = st::introServerRowAvatarSize;
 	_logo->resize(size, size);
 	_logo->setAttribute(Qt::WA_TransparentForMouseEvents);
 	_logo->paintRequest(
-	) | rpl::on_next([=, path = Owpengram::ResolveServerLogoPath(_server.logoPath)] {
+	) | rpl::on_next([=, path = ZevoGram::ResolveServerLogoPath(_server.logoPath)] {
 		auto p = QPainter(_logo);
 		PainterHighQualityEnabler hq(p);
 		if (path.isEmpty()) {
@@ -171,7 +171,7 @@ ServerRow::ServerRow(
 	});
 	_checkingAnimation.start();
 
-	Owpengram::CheckServerOnline(_server, crl::guard(this, [=](
+	ZevoGram::CheckServerOnline(_server, crl::guard(this, [=](
 			bool online,
 			int latencyMs) {
 		setStatus(online, latencyMs);
@@ -185,13 +185,13 @@ void ServerRow::setStatus(bool online, int latencyMs) {
 	_online = online;
 	_checkingAnimation.stop();
 	_status->setText(online
-		? tr::lng_owpengram_server_online(tr::now)
-		: tr::lng_owpengram_server_offline(tr::now));
+		? tr::lng_zevogram_server_online(tr::now)
+		: tr::lng_zevogram_server_offline(tr::now));
 	_status->setTextColorOverride(online
 		? st::windowActiveTextFg->c
 		: st::attentionButtonFg->c);
 	if (online && latencyMs >= 0) {
-		_latency->setText(tr::lng_owpengram_server_latency_short(
+		_latency->setText(tr::lng_zevogram_server_latency_short(
 			tr::now,
 			lt_latency,
 			QString::number(latencyMs)));
@@ -302,16 +302,16 @@ ServerSelectWidget::ServerSelectWidget(
 , _ownTitle(
 	Ui::CreateChild<Ui::FlatLabel>(
 		this,
-		tr::lng_owpengram_server_selection_title(tr::now),
+		tr::lng_zevogram_server_selection_title(tr::now),
 		st::introTitle))
 , _ownDescription(
 	Ui::CreateChild<Ui::FlatLabel>(
 		this,
-		tr::lng_owpengram_server_selection_subtitle(tr::now),
+		tr::lng_zevogram_server_selection_subtitle(tr::now),
 		st::introDescription))
 , _addServer(
 	this,
-	rpl::single(tr::lng_owpengram_server_add(tr::now)),
+	rpl::single(tr::lng_zevogram_server_add(tr::now)),
 	st::introServerAddButton)
 , _statusTimer([=] { rebuildList(); }) {
 	// Use empty strings so Step's built-in title/description are invisible
@@ -336,7 +336,7 @@ ServerSelectWidget::ServerSelectWidget(
 
 	_addServer->setClickedCallback([=] {
 		const auto weak = base::make_weak(this);
-		Ui::show(Box<AddServerBox>([=](Owpengram::Server server) {
+		Ui::show(Box<AddServerBox>([=](ZevoGram::Server server) {
 			Ui::PostponeCall(weak, [=] {
 				if (weak) {
 					rebuildList();
@@ -407,16 +407,16 @@ void ServerSelectWidget::rebuildList() {
 		delete children[i];
 	}
 
-	const auto join = [=](const Owpengram::Server &server) {
+	const auto join = [=](const ZevoGram::Server &server) {
 		joinServer(server);
 	};
-	const auto details = [=](const Owpengram::Server &server) {
+	const auto details = [=](const ZevoGram::Server &server) {
 		const auto weak = base::make_weak(this);
-		const auto editFn = Owpengram::IsRemovableServer(server)
+		const auto editFn = ZevoGram::IsRemovableServer(server)
 			? Fn<void()>(crl::guard(weak, [=, s = server] {
 				if (weak) {
 					Ui::show(Box<AddServerBox>(
-						[=](Owpengram::Server) {
+						[=](ZevoGram::Server) {
 							if (weak) rebuildList();
 						},
 						s));
@@ -434,8 +434,8 @@ void ServerSelectWidget::rebuildList() {
 			editFn));
 	};
 
-	auto servers = std::vector<Owpengram::Server>();
-	for (const auto &server : Owpengram::ListServers()) {
+	auto servers = std::vector<ZevoGram::Server>();
+	for (const auto &server : ZevoGram::ListServers()) {
 		if (server.valid()) {
 			servers.push_back(server);
 		}
@@ -459,9 +459,9 @@ void ServerSelectWidget::rebuildList() {
 	updateListGeometry();
 }
 
-void ServerSelectWidget::joinServer(const Owpengram::Server &server) {
+void ServerSelectWidget::joinServer(const ZevoGram::Server &server) {
 	if (!server.valid()) {
-		Ui::Toast::Show(tr::lng_owpengram_server_invalid(tr::now));
+		Ui::Toast::Show(tr::lng_zevogram_server_invalid(tr::now));
 		return;
 	}
 	// The Telegram free/premium account limit only applies to Telegram accounts
@@ -481,17 +481,17 @@ void ServerSelectWidget::joinServer(const Owpengram::Server &server) {
 		}
 	}
 	const auto weak = base::make_weak(this);
-	Owpengram::CheckServerOnline(server, crl::guard(weak, [=](bool online, int) {
+	ZevoGram::CheckServerOnline(server, crl::guard(weak, [=](bool online, int) {
 		if (!weak) {
 			return;
 		}
 		if (!online) {
 			Ui::show(Ui::MakeConfirmBox({
-				.text = tr::lng_owpengram_server_offline_confirm(),
+				.text = tr::lng_zevogram_server_offline_confirm(),
 				.confirmed = crl::guard(weak, [=] {
 					proceedJoin(server);
 				}),
-				.confirmText = tr::lng_owpengram_server_join(),
+				.confirmText = tr::lng_zevogram_server_join(),
 			}));
 			return;
 		}
@@ -499,16 +499,16 @@ void ServerSelectWidget::joinServer(const Owpengram::Server &server) {
 	}));
 }
 
-void ServerSelectWidget::proceedJoin(const Owpengram::Server &server) {
+void ServerSelectWidget::proceedJoin(const ZevoGram::Server &server) {
 	if (!server.valid()) {
-		Ui::Toast::Show(tr::lng_owpengram_server_invalid(tr::now));
+		Ui::Toast::Show(tr::lng_zevogram_server_invalid(tr::now));
 		return;
 	}
 	const auto weak = base::make_weak(this);
 	// Block all input with a modal until the connection succeeds or times out.
 	const auto box = Ui::show(Box<ConnectingBox>());
-	Owpengram::ApplyServerToAccount(&account(), server);
-	Owpengram::WaitForServerConnection(&account(), server, crl::guard(weak, [=](
+	ZevoGram::ApplyServerToAccount(&account(), server);
+	ZevoGram::WaitForServerConnection(&account(), server, crl::guard(weak, [=](
 			bool ok) {
 		if (!weak) {
 			return;

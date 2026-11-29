@@ -5,7 +5,7 @@ the official desktop application for the Telegram messaging service.
 For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
-#include "boxes/owpengram_add_server_box.h"
+#include "boxes/zevogram_add_server_box.h"
 
 #include "core/file_utilities.h"
 #include "lang/lang_keys.h"
@@ -123,11 +123,11 @@ AvatarNameDescRow::AvatarNameDescRow(
 	_name = Ui::CreateChild<Ui::InputField>(
 		this,
 		st::defaultInputField,
-		tr::lng_owpengram_server_name());
+		tr::lng_zevogram_server_name());
 	_desc = Ui::CreateChild<Ui::InputField>(
 		this,
 		st::defaultInputField,
-		tr::lng_owpengram_server_description());
+		tr::lng_zevogram_server_description());
 }
 
 int AvatarNameDescRow::resizeGetHeight(int newWidth) {
@@ -178,11 +178,11 @@ HostPortRow::HostPortRow(QWidget *parent) : RpWidget(parent) {
 	_host = Ui::CreateChild<Ui::InputField>(
 		this,
 		st::defaultInputField,
-		tr::lng_owpengram_server_host_hint());
+		tr::lng_zevogram_server_host_hint());
 	_port = Ui::CreateChild<Ui::InputField>(
 		this,
 		st::defaultInputField,
-		tr::lng_owpengram_server_port());
+		tr::lng_zevogram_server_port());
 }
 
 int HostPortRow::resizeGetHeight(int newWidth) {
@@ -237,8 +237,8 @@ int RadioTypeRow::resizeGetHeight(int newWidth) {
 
 AddServerBox::AddServerBox(
 	QWidget*,
-	Fn<void(Owpengram::Server)> done,
-	Owpengram::Server existing)
+	Fn<void(ZevoGram::Server)> done,
+	ZevoGram::Server existing)
 : _done(std::move(done))
 , _content(this)
 , _typeGroup(std::make_shared<Ui::RadiobuttonGroup>(0)) {
@@ -318,7 +318,7 @@ AddServerBox::AddServerBox(
 	_content->add(
 		object_ptr<Ui::FlatLabel>(
 			_content,
-			tr::lng_owpengram_server_rsa_key(tr::now),
+			tr::lng_zevogram_server_rsa_key(tr::now),
 			st::boxLabel),
 		st::boxRowPadding);
 	_rsaPublicKey = _content->add(
@@ -326,7 +326,7 @@ AddServerBox::AddServerBox(
 			_content,
 			st::defaultInputField,
 			Ui::InputField::Mode::MultiLine,
-			tr::lng_owpengram_server_rsa_key_hint()),
+			tr::lng_zevogram_server_rsa_key_hint()),
 		st::boxRowPadding);
 
 	_content->add(object_ptr<Ui::FixedHeightWidget>(
@@ -358,8 +358,8 @@ AddServerBox::AddServerBox(
 
 void AddServerBox::prepare() {
 	setTitle(_editingId.isEmpty()
-		? tr::lng_owpengram_server_add_title()
-		: tr::lng_owpengram_server_edit_title());
+		? tr::lng_zevogram_server_add_title()
+		: tr::lng_zevogram_server_edit_title());
 	addButton(tr::lng_settings_save(), [=] { save(); });
 	addButton(tr::lng_cancel(), [=] { closeBox(); });
 	setDimensionsToContent(kBoxWidth, _content);
@@ -381,7 +381,7 @@ void AddServerBox::chooseLogo() {
 			.forceOpaque = true,
 		}).image;
 		if (image.isNull()) {
-			Ui::Toast::Show(tr::lng_owpengram_server_logo_invalid(tr::now));
+			Ui::Toast::Show(tr::lng_zevogram_server_logo_invalid(tr::now));
 			return;
 		}
 		_logoSourcePath = result.paths.front();
@@ -392,7 +392,7 @@ void AddServerBox::chooseLogo() {
 	};
 	FileDialog::GetOpenPath(
 		this,
-		tr::lng_owpengram_server_logo_choose(tr::now),
+		tr::lng_zevogram_server_logo_choose(tr::now),
 		FileDialog::ImagesFilter(),
 		crl::guard(this, callback));
 }
@@ -418,30 +418,30 @@ void AddServerBox::save() {
 	}
 
 	if (name.isEmpty()) {
-		Ui::Toast::Show(tr::lng_owpengram_server_invalid(tr::now));
+		Ui::Toast::Show(tr::lng_zevogram_server_invalid(tr::now));
 		_name->setFocusFast();
 		return;
 	}
 	if (host.isEmpty()) {
-		Ui::Toast::Show(tr::lng_owpengram_server_invalid(tr::now));
+		Ui::Toast::Show(tr::lng_zevogram_server_invalid(tr::now));
 		_host->setFocusFast();
 		return;
 	}
 	if (port <= 0) {
-		Ui::Toast::Show(tr::lng_owpengram_server_invalid(tr::now));
+		Ui::Toast::Show(tr::lng_zevogram_server_invalid(tr::now));
 		_portField->setFocusFast();
 		return;
 	}
-	if (!Owpengram::IsValidRsaPublicKeyPem(rsaPublicKey)) {
-		Ui::Toast::Show(tr::lng_owpengram_server_rsa_key_invalid(tr::now));
+	if (!ZevoGram::IsValidRsaPublicKeyPem(rsaPublicKey)) {
+		Ui::Toast::Show(tr::lng_zevogram_server_rsa_key_invalid(tr::now));
 		_rsaPublicKey->setFocusFast();
 		return;
 	}
 
 	if (!_editingId.isEmpty()) {
-		(void)Owpengram::RemoveCustomServer(_editingId);
+		(void)ZevoGram::RemoveCustomServer(_editingId);
 	}
-	if (const auto server = Owpengram::AddCustomServer(
+	if (const auto server = ZevoGram::AddCustomServer(
 			name,
 			host,
 			port,

@@ -17,12 +17,12 @@ constexpr auto ApplicationName = "ZevoGramDesktop"_cs;
 constexpr auto CompanyName = "ZevoGram"_cs;
 
 #ifdef _DEBUG
-constexpr auto WindowsIconPath = "Resources/OwpenGram/art/icon256_debug.ico"_cs;
+constexpr auto WindowsIconPath = "Resources/ZevoGram/art/icon256_debug.ico"_cs;
 #else
-constexpr auto WindowsIconPath = "Resources/OwpenGram/art/icon256.ico"_cs;
+constexpr auto WindowsIconPath = "Resources/ZevoGram/art/icon256.ico"_cs;
 #endif
 constexpr auto MacOSIconName = "Icon.icns"_cs;
-constexpr auto LinuxIconBase = "Resources/OwpenGram/art/icon"_cs;
+constexpr auto LinuxIconBase = "Resources/ZevoGram/art/icon"_cs;
 
 #ifdef _DEBUG
 constexpr auto LogoPath = ":/gui/art/logo_256_debug.png"_cs;
@@ -39,12 +39,12 @@ constexpr auto TrayMonochromePath = ":/gui/icons/tray/monochrome.svg"_cs;
 constexpr auto TrayMonochromeAttentionPath = ":/gui/icons/tray/monochrome_attention.svg"_cs;
 constexpr auto TrayMonochromeMutePath = ":/gui/icons/tray/monochrome_mute.svg"_cs;
 
-constexpr auto BundleIdentifier = "org.owpengram.desktop"_cs;
+constexpr auto BundleIdentifier = "org.zevogram.desktop"_cs;
 
 #ifdef _DEBUG
-constexpr auto LinuxAppId = "org.owpengram.desktop.Debug"_cs;
+constexpr auto LinuxAppId = "org.zevogram.desktop.Debug"_cs;
 #else
-constexpr auto LinuxAppId = "org.owpengram.desktop"_cs;
+constexpr auto LinuxAppId = "org.zevogram.desktop"_cs;
 #endif
 
 } // namespace Branding

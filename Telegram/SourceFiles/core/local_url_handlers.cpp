@@ -1906,12 +1906,12 @@ const std::vector<LocalUrlHandler> &InternalUrlHandlers() {
 	return Result;
 }
 
-// OwpenGram self-hosted: bare link host (me_url_prefix without scheme / trailing
+// ZevoGram self-hosted: bare link host (me_url_prefix without scheme / trailing
 // slash) of a logged-in account, e.g. "o.me" or "192.168.0.10". Empty for the
 // default t.me (handled by the hardcoded branch below).
-[[nodiscard]] QString OwpengramAccountHost(not_null<Main::Account*> account) {
+[[nodiscard]] QString ZevoGramAccountHost(not_null<Main::Account*> account) {
 	// Trust any non-official self-hosted server, not only ones that explicitly
-	// advertise an `owpengram` help.getAppConfig flag: most third-party MTProto
+	// advertise an `zevogram` help.getAppConfig flag: most third-party MTProto
 	// server forks (bare gramsrv, ...) will never add that marker, but
 	// they still set a custom me_url_prefix and speak the same t.me link grammar
 	// (/+hash, /<username>), so owpg:// routing should work for them too — the
@@ -1932,10 +1932,10 @@ const std::vector<LocalUrlHandler> &InternalUrlHandlers() {
 	return domain;
 }
 
-// If `url` is a web link on the link host of any logged-in OwpenGram server,
+// If `url` is a web link on the link host of any logged-in ZevoGram server,
 // returns that host; otherwise empty. Lets a self-hosted server's links (domain or
 // IP) be recognised and routed to that server (owpg:// scheme).
-[[nodiscard]] QString OwpengramHostForUrl(const QString &url) {
+[[nodiscard]] QString ZevoGramHostForUrl(const QString &url) {
 	if (!Core::IsAppLaunched()) {
 		return QString();
 	}
@@ -1945,7 +1945,7 @@ const std::vector<LocalUrlHandler> &InternalUrlHandlers() {
 		if (!account->sessionExists()) {
 			continue;
 		}
-		const auto host = OwpengramAccountHost(account);
+		const auto host = ZevoGramAccountHost(account);
 		if (host.isEmpty()) {
 			continue;
 		}
@@ -1988,10 +1988,10 @@ QString TryConvertUrlToLocal(QString url) {
 				: url;
 		}
 	}
-	// OwpenGram: a link on a self-hosted server's host (domain or IP) becomes an
+	// ZevoGram: a link on a self-hosted server's host (domain or IP) becomes an
 	// owpg://<host>/<rest> link, routed to that server (not the official tg://
-	// network, so it bypasses the official-Telegram guard). See Application::openOwpengramUrl.
-	if (const auto owpgHost = OwpengramHostForUrl(url); !owpgHost.isEmpty()) {
+	// network, so it bypasses the official-Telegram guard). See Application::openZevoGramUrl.
+	if (const auto owpgHost = ZevoGramHostForUrl(url); !owpgHost.isEmpty()) {
 		const auto pattern = u"^(https?://)?(www\\.)?"_q
 			+ QRegularExpression::escape(owpgHost)
 			+ u"/(.+)$"_q;

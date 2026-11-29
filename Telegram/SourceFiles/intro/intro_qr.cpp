@@ -32,7 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "qr/qr_generate.h"
 #include "platform/platform_webauthn.h"
 #include "core/branding.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 #include "styles/style_intro.h"
 
 namespace Intro {
@@ -587,11 +587,11 @@ QImage ServerLogoImageForQr(not_null<Main::Account*> account) {
 	{
 		auto p = QPainter(&result);
 		auto hq = PainterHighQualityEnabler(p);
-		const auto server = Owpengram::CurrentServerForAccount(account);
-		const auto path = Owpengram::ResolveServerLogoPath(server.logoPath);
+		const auto server = ZevoGram::CurrentServerForAccount(account);
+		const auto path = ZevoGram::ResolveServerLogoPath(server.logoPath);
 		auto logo = path.isEmpty() ? QImage() : QImage(path);
 		if (logo.isNull()) {
-			logo = QImage(Owpengram::TelegramLogoPath());
+			logo = QImage(ZevoGram::TelegramLogoPath());
 		}
 		if (!logo.isNull()) {
 			const auto logoSize = size.width() * 0.95;

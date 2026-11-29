@@ -9,7 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "ui/layers/box_content.h"
 #include "ui/wrap/slide_wrap.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 
 #include <QtGui/QImage>
 #include <memory>
@@ -24,8 +24,8 @@ class AddServerBox : public Ui::BoxContent {
 public:
 	AddServerBox(
 		QWidget*,
-		Fn<void(Owpengram::Server)> done,
-		Owpengram::Server existing = {});
+		Fn<void(ZevoGram::Server)> done,
+		ZevoGram::Server existing = {});
 
 protected:
 	void prepare() override;
@@ -35,7 +35,7 @@ private:
 	void save();
 	void chooseLogo();
 
-	Fn<void(Owpengram::Server)> _done;
+	Fn<void(ZevoGram::Server)> _done;
 	object_ptr<Ui::VerticalLayout> _content;
 
 	QImage _logoPreview;

@@ -28,7 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_session.h"
 #include "main/main_domain.h"
 #include "main/main_session_settings.h"
-#include "owpengram/owpengram_servers.h"
+#include "zevogram/zevogram_servers.h"
 
 namespace Main {
 namespace {
@@ -423,7 +423,7 @@ void Account::startMtp(std::unique_ptr<MTP::Config> config) {
 	Expects(!_mtp);
 
 	if (config) {
-		Owpengram::RestoreServerToConfig(this, config.get());
+		ZevoGram::RestoreServerToConfig(this, config.get());
 	}
 
 	auto fields = base::take(_mtpFields);
@@ -434,7 +434,7 @@ void Account::startMtp(std::unique_ptr<MTP::Config> config) {
 		MTP::Instance::Mode::Normal,
 		std::move(fields));
 
-	Owpengram::RestoreServerToAccount(this);
+	ZevoGram::RestoreServerToAccount(this);
 
 	const auto writingKeys = _mtp->lifetime().make_state<bool>(false);
 	_mtp->writeKeysRequests(

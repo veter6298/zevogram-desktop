@@ -139,7 +139,7 @@ configure_project() {
 build_project() {
     step "Building"
     cmake --build "$REPO_ROOT/out" -j"$(nproc)"
-    ok "Build finished: $REPO_ROOT/out/OwpenGram"
+    ok "Build finished: $REPO_ROOT/out/ZevoGram"
 }
 
 # --- portable build (Docker, Rocky Linux 8 baseline) -------------------------
@@ -181,7 +181,7 @@ ensure_docker_image() {
     #     code in memory at once).
     # A dedicated builder with max-parallelism=1 additionally keeps two
     # whole stages (e.g. Qt and WebRTC) from running concurrently.
-    local builder_name="owpengram-portable-builder"
+    local builder_name="zevogram-portable-builder"
     if ! docker buildx inspect "$builder_name" >/dev/null 2>&1; then
         step "Creating a builder ($builder_name) that only runs one stage at a time"
         local buildkitd_conf
@@ -205,10 +205,10 @@ EOF
     if [ "$build_jobs" -gt "$(nproc)" ]; then build_jobs="$(nproc)"; fi
 
     local dockerfile_dir="$REPO_ROOT/Telegram/build/docker/centos_env"
-    (cd "$dockerfile_dir" && JOBS="$build_jobs" LTO= python3 gen_dockerfile.py > /tmp/owpengram-centos_env.Dockerfile)
+    (cd "$dockerfile_dir" && JOBS="$build_jobs" LTO= python3 gen_dockerfile.py > /tmp/zevogram-centos_env.Dockerfile)
     docker buildx build --builder "$builder_name" --load \
-        -t "$DOCKER_IMAGE_TAG" -f /tmp/owpengram-centos_env.Dockerfile "$dockerfile_dir"
-    rm -f /tmp/owpengram-centos_env.Dockerfile
+        -t "$DOCKER_IMAGE_TAG" -f /tmp/zevogram-centos_env.Dockerfile "$dockerfile_dir"
+    rm -f /tmp/zevogram-centos_env.Dockerfile
 }
 
 build_via_docker() {
@@ -244,7 +244,7 @@ build_via_docker() {
         -D CMAKE_SHARED_LINKER_FLAGS="-fuse-ld=lld -Wl,--allow-multiple-definition" \
         -D CMAKE_MODULE_LINKER_FLAGS="-fuse-ld=lld -Wl,--allow-multiple-definition"
 
-    local binary_path="$docker_out_dir/$configuration/OwpenGram"
+    local binary_path="$docker_out_dir/$configuration/ZevoGram"
 
     # The image bakes in -g/-gdwarf64 even for Release (so official builds can
     # symbolicate crash reports) - that alone bloats an unstripped binary from

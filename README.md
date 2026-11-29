@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="media/readme/owpengram_splash.png" alt="OwpenGram" width="440">
+  <img src="media/readme/zevogram_splash.png" alt="ZevoGram" width="440">
 </p>
 
-# 💻 OwpenGram for Desktop
+# 💻 ZevoGram for Desktop
 
 **One familiar app. Any server you trust.**
 
-OwpenGram for Desktop is a multi-server messenger built on a fast, familiar
+ZevoGram for Desktop is a multi-server messenger built on a fast, familiar
 experience. Use the official network, your own private server, or any community
 node — each account independent, all in one app. Private by design, comfortable
 to use, and free from lock-in.
@@ -16,7 +16,7 @@ to use, and free from lock-in.
 > 🔗 Built on **MTProto API layer 228**.
 
 <p align="center">
-  <img src="media/readme/desktop_hero.png" alt="OwpenGram Desktop — chats" width="880">
+  <img src="media/readme/desktop_hero.png" alt="ZevoGram Desktop — chats" width="880">
 </p>
 
 ---
@@ -33,10 +33,10 @@ to use, and free from lock-in.
 ## 🌐 How multi-server works
 
 Every account is tied to a server, and you choose that server when you sign in.
-OwpenGram comes with ready-to-use options:
+ZevoGram comes with ready-to-use options:
 
 - **Telegram** — the official network (use your normal Telegram account)
-- **OwpenGram** — the project's public server
+- **ZevoGram** — the project's public server
 - **Custom** — any server you or your community runs
 
 Add several accounts on different servers and they stay cleanly separated —
@@ -53,19 +53,19 @@ click **➕ Add server** and fill in:
 
 - **Name** — any label you like (e.g. *My Server*)
 - **Host** — your server's IP or domain (e.g. `203.0.113.10` or `chat.example.com`)
-- **Port** — `2398` (the default OwpenGram MTProto port)
+- **Port** — `2398` (the default ZevoGram MTProto port)
 - **Type** — choose **single-server** for a self-hosted server (pick **Multi-DC (Telegram)** only for true multi-datacenter networks)
 - **Main data center** — leave as `2` (the default) for a self-hosted server
 - **RSA key** — leave **empty** unless your server uses a custom key
 
 Then save, select the server, and log in as usual.
 
-> The default OwpenGram server key is already built in, so the RSA field stays
+> The default ZevoGram server key is already built in, so the RSA field stays
 > blank in almost all cases. Only paste a PEM public key if the server operator
 > replaced the server's key with their own.
 
 Don't have a server yet? Spin one up in one command:
-👉 [owpengram-server](https://github.com/owpengram/owpengram-server)
+👉 [zevogram-server](https://github.com/zevogram/zevogram-server)
 
 ## 🛠️ Build (Windows)
 
@@ -76,7 +76,7 @@ build-windows.bat
 ```
 
 It guides you through API credentials, submodules, `prepare`, `configure` and the
-MSBuild step, and remembers your answers in `.owpengram-build.local.json`
+MSBuild step, and remembers your answers in `.zevogram-build.local.json`
 (gitignored).
 
 **Requirements:** Visual Studio 2022 (C++ x64), Python 3.10, Git. For manual
@@ -94,20 +94,20 @@ scripts/build-linux.sh --debug    # Debug
 
 It installs missing system dependencies (pacman), builds and installs `tde2e`
 locally, initializes submodules, configures CMake in packaged mode, and builds
-with `mold` if available. The resulting binary is at `out/OwpenGram`.
+with `mold` if available. The resulting binary is at `out/ZevoGram`.
 
 **Requirements:** Arch/Manjaro (pacman-based) or a distro with equivalent
 packages, CMake, Ninja, Git.
 
-## 📦 Part of the OwpenGram project
+## 📦 Part of the ZevoGram project
 
-- 🚀 [Server](https://github.com/owpengram/owpengram-server)
-- 🤖 [Android client](https://github.com/owpengram/owpengram-android-client)
-- 🌐 [GitHub organization](https://github.com/owpengram)
+- 🚀 [Server](https://github.com/zevogram/zevogram-server)
+- 🤖 [Android client](https://github.com/zevogram/zevogram-android-client)
+- 🌐 [GitHub organization](https://github.com/zevogram)
 
 ## 💬 Community
 
-- 📢 Channel: [@owpengram](https://t.me/owpengram)
+- 📢 Channel: [@zevogram](https://t.me/zevogram)
 - 💬 Chat: [Join the discussion](https://t.me/+sVB6Ymv70jEwNTAy)
 
 ## 📄 License
@@ -143,4 +143,4 @@ Based on [Telegram Desktop](https://github.com/telegramdesktop/tdesktop) —
 
 ---
 
-⭐ If OwpenGram is useful to you, a star on GitHub helps a lot.
+⭐ If ZevoGram is useful to you, a star on GitHub helps a lot.

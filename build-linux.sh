@@ -23,7 +23,7 @@ for arg in "$@"; do
 done
 
 if [ -z "$CONFIGURATION" ]; then
-    echo "OwpenGram Desktop build"
+    echo "ZevoGram Desktop build"
     echo "Repo: $ROOT"
     echo ""
     while [ -z "$CONFIGURATION" ]; do

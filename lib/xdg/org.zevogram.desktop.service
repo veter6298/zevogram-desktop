@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.zevogram.desktop
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/ZevoGram
