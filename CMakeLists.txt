@@ -6,18 +6,24 @@
 
 cmake_minimum_required(VERSION 3.25...3.31)
 
+# cmake_helpers passes -Werror=dev and -Werror=deprecated, which CMake 4.4+
+# turns into hard errors for developer diagnostics. Keep the legacy constructs
+# used by the project and vendored cmark-gfm as warnings instead.
+if (COMMAND cmake_diagnostic)
+    cmake_diagnostic(SET CMD_POLICY WARN)
+    cmake_diagnostic(SET CMD_DEPRECATED WARN)
+    cmake_diagnostic(SET CMD_NON_TARGET_DIRECTIVE WARN)
+endif()
+if (POLICY CMP0218)
+    cmake_policy(SET CMP0218 NEW)
+endif()
+
 # Workaround some linking errors in GCC due to static library order.
 if (POLICY CMP0156)
     cmake_policy(SET CMP0156 OLD)
 endif()
 if (POLICY CMP0179)
     cmake_policy(SET CMP0179 OLD)
-endif()
-# Newer CMake warns (as a dev error, since configure.sh passes -Werror=dev)
-# when CMAKE_WARN_DEPRECATED/CMAKE_ERROR_DEPRECATED are set without opting
-# into this policy - vendored cmark_gfm/CMakeLists.txt does exactly that.
-if (POLICY CMP0218)
-    cmake_policy(SET CMP0218 OLD)
 endif()
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
