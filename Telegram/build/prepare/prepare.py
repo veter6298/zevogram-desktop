@@ -1191,7 +1191,7 @@ winarm:
     SET "ARCH_PARAM=--arch=aarch64"
 win:
 depends:patches/build_ffmpeg_win.sh
-    copy /Y "%ROOT_DIR%\Telegram\build\prepare\build_ffmpeg_win_zevo.sh" "%LIBS_DIR%\patches\build_ffmpeg_win.sh"
+    copy /Y "%ROOT_DIR%\\Telegram\\build\\prepare\\build_ffmpeg_win_zevo.sh" "%LIBS_DIR%\\patches\\build_ffmpeg_win.sh"
     bash ../patches/build_ffmpeg_win.sh
 mac:
     export PKG_CONFIG_PATH=$USED_PREFIX/lib/pkgconfig
