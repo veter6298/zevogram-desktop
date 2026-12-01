@@ -61,45 +61,45 @@ jobs:
         shell: cmd
 
     steps:
-      - name: Free preinstalled tool disk space.
+      - name: Show disk space before cleanup.
         shell: pwsh
+        run: |
+          $d = Get-PSDrive C
+          Write-Host "C: free before cleanup: $([math]::Round($d.Free/1GB,2)) GiB"
+
+      - name: Free preinstalled tool disk space.
+        shell: cmd
+        timeout-minutes: 6
         continue-on-error: true
         run: |
-          $ErrorActionPreference = 'SilentlyContinue'
-          function Show-Free($label) {
-            $d = Get-PSDrive C
-            Write-Host "$label free: $([math]::Round($d.Free/1GB,2)) GiB"
-          }
-          Show-Free 'Before cleanup'
-          $targets = @(
-            'C:\Android',
-            'C:\Program Files\Android',
-            'C:\Program Files\dotnet',
-            'C:\Program Files\Google',
-            'C:\Program Files\Microsoft\Edge',
-            'C:\Program Files\Mozilla Firefox',
-            'C:\Program Files (x86)\Google',
-            'C:\Program Files (x86)\Microsoft\Edge',
-            'C:\Program Files\MySQL',
-            'C:\Program Files\MongoDB',
-            'C:\Program Files\R',
-            'C:\Program Files\Microsoft SQL Server',
-            'C:\ProgramData\chocolatey\lib',
-            'C:\ProgramData\Microsoft\VisualStudio\Packages',
-            'C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk',
-            'C:\hostedtoolcache\windows\Ruby',
-            'C:\hostedtoolcache\windows\stack',
-            'C:\hostedtoolcache\windows\ghcup',
-            'C:\tools\php',
-            'C:\tools\kotlinc'
+          for %%P in (
+            "C:\Android"
+            "C:\Program Files\Android"
+            "C:\Program Files\dotnet"
+            "C:\Program Files\Google"
+            "C:\Program Files\Mozilla Firefox"
+            "C:\Program Files\MySQL"
+            "C:\Program Files\MongoDB"
+            "C:\Program Files\R"
+            "C:\Program Files (x86)\Google"
+            "C:\Program Files (x86)\Microsoft\Edge"
+            "C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk"
+            "C:\hostedtoolcache\windows\Ruby"
+            "C:\hostedtoolcache\windows\stack"
+            "C:\hostedtoolcache\windows\ghcup"
+          ) do (
+            if exist "%%~P" (
+              echo Removing %%~P
+              rd /s /q "%%~P"
+            )
           )
-          foreach ($p in $targets) {
-            if (Test-Path $p) {
-              Write-Host "Removing $p"
-              Remove-Item -Recurse -Force $p
-            }
-          }
-          Show-Free 'After cleanup'
+          exit /b 0
+
+      - name: Show disk space after cleanup.
+        shell: pwsh
+        run: |
+          $d = Get-PSDrive C
+          Write-Host "C: free after cleanup: $([math]::Round($d.Free/1GB,2)) GiB"
 
       - name: Prepare directories.
         run: |
