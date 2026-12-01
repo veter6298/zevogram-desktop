@@ -214,9 +214,9 @@ jobs:
         shell: cmd
         run: |
           cd %TBUILD%
+          rem Only delete files that CMake imported targets do not reference.
+          rem Qt's installed objects-*/.../*.obj files are referenced by Qt6*Targets.cmake.
           del /S /Q Libraries\*.pdb 2>nul
-          del /S /Q Libraries\*.pch 2>nul
-          del /S /Q Libraries\*.obj 2>nul
           del /S /Q Libraries\*.ilk 2>nul
           exit /b 0
 
