@@ -61,6 +61,46 @@ jobs:
         shell: cmd
 
     steps:
+      - name: Free preinstalled tool disk space.
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $ErrorActionPreference = 'SilentlyContinue'
+          function Show-Free($label) {
+            $d = Get-PSDrive C
+            Write-Host "$label free: $([math]::Round($d.Free/1GB,2)) GiB"
+          }
+          Show-Free 'Before cleanup'
+          $targets = @(
+            'C:\Android',
+            'C:\Program Files\Android',
+            'C:\Program Files\dotnet',
+            'C:\Program Files\Google',
+            'C:\Program Files\Microsoft\Edge',
+            'C:\Program Files\Mozilla Firefox',
+            'C:\Program Files (x86)\Google',
+            'C:\Program Files (x86)\Microsoft\Edge',
+            'C:\Program Files\MySQL',
+            'C:\Program Files\MongoDB',
+            'C:\Program Files\R',
+            'C:\Program Files\Microsoft SQL Server',
+            'C:\ProgramData\chocolatey\lib',
+            'C:\ProgramData\Microsoft\VisualStudio\Packages',
+            'C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk',
+            'C:\hostedtoolcache\windows\Ruby',
+            'C:\hostedtoolcache\windows\stack',
+            'C:\hostedtoolcache\windows\ghcup',
+            'C:\tools\php',
+            'C:\tools\kotlinc'
+          )
+          foreach ($p in $targets) {
+            if (Test-Path $p) {
+              Write-Host "Removing $p"
+              Remove-Item -Recurse -Force $p
+            }
+          }
+          Show-Free 'After cleanup'
+
       - name: Prepare directories.
         run: |
           mkdir %userprofile%\TBuild\Libraries
@@ -171,8 +211,14 @@ jobs:
           echo "TDESKTOP_BUILD_API=$API" >> $GITHUB_ENV
 
       - name: Free up some disk space.
-        shell: bash
-        run: find $LibrariesPath '(' '(' ! '(' -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' ')' -type f ')' -o -empty ')' -delete
+        shell: cmd
+        run: |
+          cd %TBUILD%
+          del /S /Q Libraries\*.pdb 2>nul
+          del /S /Q Libraries\*.pch 2>nul
+          del /S /Q Libraries\*.obj 2>nul
+          del /S /Q Libraries\*.ilk 2>nul
+          exit /b 0
 
       - name: Telegram Desktop build.
         if: env.ONLY_CACHE == 'false'
